@@ -1,5 +1,36 @@
 [
   {
+    "id": "stem-2026-12-01",
+    "agency": "STEM",
+    "date_published": "2026-12-01",
+    "date_fieldwork_from": "2026-11-23",
+    "date_fieldwork_to": "2026-12-01",
+    "type": "model",
+    "view": "parties",
+    "sample_size": null,
+    "method": null,
+    "client": null,
+    "parties": {
+      "ANO": 31.6,
+      "ODS": 10.7,
+      "TOP09": 2.7,
+      "KDUČSL": 5.4,
+      "Piráti": 6.4,
+      "Zelení": 1.8,
+      "STAN": 17.2,
+      "SPD": 7.7,
+      "PRO": 1.7,
+      "Svobodní": 1.5,
+      "Motoristé": 3.5,
+      "Stačilo": 1.7,
+      "KSČM": 1.7,
+      "NašeČesko": 1.8
+    },
+    "coalition_notes": {},
+    "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2029",
+    "scraped_at": "2026-12-06T16:40:11.564282Z"
+  },
+  {
     "id": "nms-2026-11-03",
     "agency": "NMS",
     "date_published": "2026-11-06",
@@ -1552,32 +1583,5 @@
     "coalition_notes": {},
     "source_url": "https://www.median.eu/cs/?p=3530",
     "scraped_at": "2026-03-28T16:45:09.082344Z"
-  },
-  {
-    "id": "kantar-2025-02-28",
-    "agency": "Kantar",
-    "date_published": null,
-    "date_fieldwork_from": "2025-02-01",
-    "date_fieldwork_to": "2025-02-28",
-    "type": "model",
-    "view": "parties",
-    "sample_size": 1200,
-    "method": "mixed",
-    "client": "Česká televize",
-    "parties": {
-      "ANO": 37.0,
-      "KSČM": 3.5,
-      "TOP09": 3.0,
-      "ODS": 12.5,
-      "KDUČSL": 3.5,
-      "Piráti": 6.5,
-      "SPD": 6.5,
-      "STAN": 12.5,
-      "Motoristé": 6.0
-    },
-    "coalition_notes": {},
-    "source_url": "https://e.infogram.com/81040855-01fa-4085-9f57-b024ff49e9d3",
-    "scraped_at": "2026-10-19T08:36:34.765466Z",
-    "poznamka": "Vzorek 1 200 respondentů, do volebního modelu vstupuje 885."
   }
 ]

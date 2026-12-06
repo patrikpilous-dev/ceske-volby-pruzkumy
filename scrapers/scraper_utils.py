@@ -65,6 +65,19 @@ PARTY_PATTERNS = [
 
 # ---------- Fetch s retry ----------
 
+# Zdroje, které při tomto běhu neodpověděly 200: {host: "HTTP 202" | "timeout" | …}.
+# run_all.py z toho skládá data/stav_sberu.json, aby zablokovaný zdroj nezůstal bez povšimnutí.
+NEDOSTUPNE = {}
+
+
+def _host(url):
+    m = re.match(r"https?://([^/]+)", url)
+    return m.group(1).replace("www.", "") if m else url
+
+
+def _nedostupne(url, duvod):
+    NEDOSTUPNE[_host(url)] = duvod
+
 def fetch_with_retry(url, max_retries=3, backoff=2.0, session=None):
     """
     Stáhne URL s retry logikou a exponenciálním backoffem.
@@ -87,7 +100,9 @@ def fetch_with_retry(url, max_retries=3, backoff=2.0, session=None):
             elif r.status_code in (404, 410):
                 return None  # Stránka neexistuje, nemá smysl opakovat
             else:
+                # 202 a 403 vrací ochrana proti botům (SiteGround, Cloudflare) místo stránky
                 print(f"[WARN] {url} → HTTP {r.status_code}")
+                _nedostupne(url, f"HTTP {r.status_code}")
                 return None
         except requests.exceptions.Timeout:
             wait = backoff * (2 ** attempt)
@@ -101,6 +116,21 @@ def fetch_with_retry(url, max_retries=3, backoff=2.0, session=None):
             print(f"[ERROR] fetch {url}: {e}")
             return None
     print(f"[ERROR] Všechny pokusy selhaly pro {url}")
+    _nedostupne(url, "bez odpovědi")
+    return None
+
+
+def fetch_json(url):
+    """Stáhne JSON (WP REST API). Vrátí data nebo None, neúspěch zapíše do NEDOSTUPNE."""
+    try:
+        r = requests.get(url, headers=dict(HEADERS, Accept="application/json"), timeout=20)
+        if r.status_code == 200:
+            return r.json()
+        print(f"[WARN] {url} → HTTP {r.status_code}")
+        _nedostupne(url, f"HTTP {r.status_code}")
+    except Exception as e:
+        print(f"[WARN] {url}: {e}")
+        _nedostupne(url, "bez odpovědi")
     return None
 
 

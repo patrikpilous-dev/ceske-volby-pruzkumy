@@ -1,0 +1,28 @@
+{
+  "okno_prumeru_dni": 60,
+  "zdroje_nedostupne": {},
+  "scrapery_s_chybou": {},
+  "agentury": {
+    "STEM": {
+      "posledni_sber": "2026-10-06",
+      "id": "stem-2026-10-06"
+    },
+    "Median": {
+      "posledni_sber": "2026-10-31",
+      "id": "median-2026-10-31"
+    },
+    "Kantar": {
+      "posledni_sber": "2026-10-31",
+      "id": "kantar-2026-10-31"
+    },
+    "Ipsos": {
+      "posledni_sber": "2026-09-28",
+      "id": "ipsos-2026-09-28"
+    },
+    "CVVM": null,
+    "NMS": {
+      "posledni_sber": "2026-11-03",
+      "id": "nms-2026-11-03"
+    }
+  }
+}

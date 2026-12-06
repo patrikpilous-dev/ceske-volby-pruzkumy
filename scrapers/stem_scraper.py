@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from scraper_utils import (
-    fetch_with_retry, extract_pub_date, extract_fieldwork_dates,
+    fetch_with_retry, fetch_json, extract_pub_date, extract_fieldwork_dates,
     extract_parties_nearest, extract_sample_size, month_url_to_date,
     verify_in_source,
 )
@@ -21,10 +21,13 @@ from normalizer import build_poll_record, save_poll
 BASE = "https://www.stem.cz"
 CATEGORY = f"{BASE}/category/stranicke-preference/"
 ARTICLE_RE = re.compile(r"^https://www\.stem\.cz/volebni-tendence-ceske-verejnosti[a-z0-9\-]*/$")
+# Záložní cesty k seznamu článků, když výpis kategorie vrátí ochranu proti botům (HTTP 202)
+REST = f"{BASE}/wp-json/wp/v2/posts?search=volebn%C3%AD+tendence&per_page=10&_fields=link"
+FEED = f"{CATEGORY}feed/"
 
 
 def get_article_urls(max_pages=1):
-    """Odkazy na články volebního modelu z výpisu kategorie, nejnovější první."""
+    """Odkazy na články volebního modelu, nejnovější první. Výpis kategorie, pak REST API, pak RSS."""
     urls = []
     for page in range(1, max_pages + 1):
         url = CATEGORY if page == 1 else f"{CATEGORY}page/{page}/"
@@ -36,6 +39,25 @@ def get_article_urls(max_pages=1):
             if ARTICLE_RE.match(href) and href not in urls:
                 urls.append(href)
         time.sleep(1.0)
+    if urls:
+        return urls
+
+    print("[STEM] výpis kategorie bez článků, zkouším REST API")
+    for post in fetch_json(REST) or []:
+        href = (post.get("link") or "").split("#")[0]
+        if ARTICLE_RE.match(href) and href not in urls:
+            urls.append(href)
+    if urls:
+        return urls
+
+    print("[STEM] REST API bez článků, zkouším RSS")
+    soup = fetch_with_retry(FEED)
+    if soup:
+        for href in re.findall(r"https://www\.stem\.cz/volebni-tendence-ceske-verejnosti[a-z0-9\-]*/", str(soup)):
+            if href not in urls:
+                urls.append(href)
+    if not urls:
+        print("::warning::STEM: seznam článků se nepodařilo získat žádnou cestou (ochrana proti botům?)")
     return urls
 
 

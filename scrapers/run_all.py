@@ -17,6 +17,7 @@ def run_all(historical=False):
     print(f"{'='*55}\n")
 
     total = 0
+    chyby = {}   # scraper → text výjimky, jde do data/stav_sberu.json
 
     # ── Primární scrapers (živá data) ─────────────────────────
     try:
@@ -24,42 +25,49 @@ def run_all(historical=False):
         total += stem_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] STEM: {e}")
+        chyby["STEM"] = e
 
     try:
         from median_scraper import run_scraper as median_run
         total += median_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] Median: {e}")
+        chyby["Median"] = e
 
     try:
         from kantar_scraper import run_scraper as kantar_run
         total += kantar_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] Kantar: {e}")
+        chyby["Kantar"] = e
 
     try:
         from kantar_infogram_scraper import run_scraper as kantar_ig_run
         total += kantar_ig_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] Kantar Infogram: {e}")
+        chyby["Kantar Infogram"] = e
 
     try:
         from ipsos_scraper import run_scraper as ipsos_run
         total += ipsos_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] Ipsos: {e}")
+        chyby["Ipsos"] = e
 
     try:
         from cvvm_scraper import run_scraper as cvvm_run
         total += cvvm_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] CVVM: {e}")
+        chyby["CVVM"] = e
 
     try:
         from nms_scraper import run_scraper as nms_run
         total += nms_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] NMS: {e}")
+        chyby["NMS"] = e
 
     # ── Wikipedia záplata pro historická data ─────────────────
     # Spouštíme vždy (nejen --historical), protože Wiki je zdroj pro mezery
@@ -68,6 +76,15 @@ def run_all(historical=False):
         total += wiki_run(historical=historical)
     except Exception as e:
         print(f"[ERROR] Wikipedia: {e}")
+        chyby["Wikipedia"] = e
+
+    # ── Zdraví sběru: zablokované zdroje a spadlé scrapery ────
+    try:
+        from scraper_utils import NEDOSTUPNE
+        from stav_sberu import zapis as zapis_stav
+        zapis_stav(NEDOSTUPNE, chyby)
+    except Exception as e:
+        print(f"[ERROR] stav sběru: {e}")
 
     # ─────────────────────────────────────────────────────────
     print(f"\n{'='*55}")

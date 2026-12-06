@@ -230,8 +230,16 @@ def load_karantena() -> list:
     return []
 
 
+_KARANTENA_V_BEHU = set()
+
+
 def quarantine(rec: dict, reasons: list) -> bool:
     """Uloží záznam do data/karantena.json místo zveřejnění. True = nový v karanténě."""
+    # Dva různé záznamy se stejným id v jednom běhu (tentýž průzkum ve dvou tabulkách)
+    # by se v karanténě střídaly a každý běh by vyrobil commit beze změny dat.
+    if rec["id"] in _KARANTENA_V_BEHU:
+        return False
+    _KARANTENA_V_BEHU.add(rec["id"])
     items = load_karantena()
     if any(i["zaznam"]["id"] == rec["id"] and i["duvody"] == reasons for i in items):
         return False

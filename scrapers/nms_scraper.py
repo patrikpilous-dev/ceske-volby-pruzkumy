@@ -12,6 +12,8 @@ import sys
 import time
 from pathlib import Path
 
+from datetime import date, timedelta
+
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -31,6 +33,34 @@ ARTICLE_RE = re.compile(
     r"^https://nms\.global/cz/volebni-model-(?:leden|unor|brezen|duben|kveten|cerven|"
     r"cervenec|srpen|zari|rijen|listopad|prosinec)-\d{4}[a-z0-9\-]*/$"
 )
+
+
+# NMS občas vydá model pod titulkem bez „volební model <měsíc>“ (listopad 2026:
+# /cz/hnuti-ano-zastavilo-propad-…/). Proto se zkouší i čerstvé příspěvky ze sitemapy,
+# jejichž adresa mluví o politice. Jestli jde o celostátní model, rozhodne obsah článku.
+KANDIDAT_RE = re.compile(
+    r"^https://nms\.global/cz/[a-z0-9\-]*(?:voleb|volic|model|preferenc|snemovn|hnuti|stran|koalic|"
+    r"opozic|\bano\b|-ano-|stan-|-ods|-spd|pirat|motorist)[a-z0-9\-]*/$"
+)
+KANDIDAT_DNI = 30
+REGION_RE = re.compile(r"\bkraj|\bPraze\b|\bPrah[ayu]\b|pražsk|\bBrn[oěa]\b|Ostrav", re.I)
+
+
+def get_candidate_urls():
+    """Příspěvky ze sitemapy změněné za posledních 30 dní, které mohou být volebním modelem."""
+    out = []
+    try:
+        r = requests.get(NMS_SITEMAP, headers=HEADERS, timeout=20)
+        if r.status_code != 200:
+            print(f"[NMS] sitemapa → HTTP {r.status_code}")
+            return out
+        hranice = (date.today() - timedelta(days=KANDIDAT_DNI)).isoformat()
+        for loc, mod in re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", r.text):
+            if mod[:10] >= hranice and KANDIDAT_RE.match(loc) and not ARTICLE_RE.match(loc):
+                out.append(loc)
+    except requests.RequestException as e:
+        print(f"[NMS] sitemapa: {e}")
+    return out
 
 
 def get_article_urls(historical=False):
@@ -56,10 +86,17 @@ def get_article_urls(historical=False):
     return urls
 
 
-def scrape_article(url):
+def scrape_article(url, kandidat=False):
     soup = fetch_with_retry(url)
     if not soup:
         return None
+    if kandidat:
+        # Článek s netypickou adresou: musí to být celostátní volební model s metodikou
+        titulek = soup.title.get_text(" ", strip=True) if soup.title else ""
+        cely = soup.get_text(" ", strip=True)
+        if (len(re.findall(r"volebn\w+ model", cely, re.I)) < 2 or "Sběr dat probíhal" not in cely
+                or REGION_RE.search(titulek)):
+            return None
     print(f"[NMS] {url}")
     for tag in soup(["script", "style", "nav", "header", "footer"]):
         tag.decompose()
@@ -116,6 +153,13 @@ def scrape_all(historical=False):
         if rec:
             records.append(rec)
         time.sleep(1.5)
+    for url in get_candidate_urls():
+        if url in urls:
+            continue
+        rec = scrape_article(url, kandidat=True)
+        if rec:
+            records.append(rec)
+        time.sleep(1.0)
     return records
 
 

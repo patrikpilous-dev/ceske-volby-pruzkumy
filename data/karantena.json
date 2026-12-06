@@ -729,29 +729,29 @@
     "zaznam": {
       "id": "stem-2025-07-29",
       "agency": "STEM",
-      "date_published": "2025-07-29",
+      "date_published": "2025-08-04",
       "date_fieldwork_from": "2025-07-10",
       "date_fieldwork_to": "2025-07-29",
       "type": "model",
       "view": "coalitions",
-      "sample_size": null,
-      "method": null,
-      "client": null,
+      "sample_size": 1556,
+      "method": "CAWI",
+      "client": "CNN Prima News",
       "parties": {
-        "ANO": 31.5,
-        "SPOLU": 20.8,
-        "Přísaha": 2.8
+        "SPOLU": 21.0,
+        "SPD": 14.0,
+        "STAN": 10.0,
+        "Motoristé": 4.0
       },
       "coalition_notes": {},
-      "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2025",
-      "scraped_at": "2026-12-05T19:37:36.989910Z"
+      "source_url": "https://www.stem.cz/volebni-tendence-ceske-verejnosti-cervenec-2025-tydenni-model-tyden-30/",
+      "scraped_at": "2026-12-06T11:25:40.670114Z"
     },
     "duvody": [
-      "jen 3 strany",
-      "součet 55.1 % mimo 70 až 105 %",
+      "součet 49.0 % mimo 70 až 105 %",
       "duplicita s stem-2025-07-22 (stejná agentura a termín sběru)"
     ],
-    "datum": "2026-12-05T19:37:36.999752Z"
+    "datum": "2026-12-06T11:25:42.234653Z"
   },
   {
     "zaznam": {

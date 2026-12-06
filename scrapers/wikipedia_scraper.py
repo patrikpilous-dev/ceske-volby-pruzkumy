@@ -17,11 +17,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from scraper_utils import MONTHS_CS, fetch_with_retry
-from normalizer import build_poll_record, save_poll, normalize_party_name, validate_percentage
+from normalizer import (build_poll_record, save_poll, normalize_party_name, validate_percentage,
+                        load_polls, poll_exists, find_duplicate)
 
 # Kandidátní URL — Wikipedie mění názvy článků, zkusíme více variant
 WIKI_URLS = [
-    # URL-encoded — ověřené funkční URL
+    # Aktuální volební období (průzkumy po volbách 2025). Musí být první, bere se první funkční stránka.
+    "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2029",
+    # Minulé období
     "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2025",
     # Starší volebni období (2021)
     "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2021",
@@ -77,6 +80,10 @@ WIKI_PARTY_MAP = {
     "trikolora":    "Trikolora",
     "pro":          "PRO",
     "naše česko":   "NašeČesko",
+    "nč":           "NašeČesko",
+    "auto":         "Motoristé",
+    "stačilo!":     "Stačilo",
+    "přísaha":      "Přísaha",
     "piráti a starostové": "PirátéSTAN",
     "piráti+stan":  "PirátéSTAN",
     "koalice spolu": "SPOLU",
@@ -110,6 +117,14 @@ def parse_date_cell(cell_text):
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", t)
     if m:
         return t[:10], t[:10]
+
+    # "28. 12. 2026 – 3. 1. 2027" (přechod přes rok)
+    m = re.match(
+        r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\s*[–\-]\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", t
+    )
+    if m:
+        return (f"{int(m.group(3))}-{int(m.group(2)):02d}-{int(m.group(1)):02d}",
+                f"{int(m.group(6))}-{int(m.group(5)):02d}-{int(m.group(4)):02d}")
 
     # "1.1.2022" nebo "1. 1. 2022"
     m = re.match(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", t)
@@ -177,102 +192,159 @@ def normalize_agency(text):
     return text.strip()
 
 
+# Z Wikipedie bereme jen agentury, které web sleduje. Další (SANEP, Phoenix…) by se
+# jinak samy dostaly do průměru na webu, to je rozhodnutí redakce, ne scraperu.
+SLEDOVANE = {"STEM", "Median", "Kantar", "Ipsos", "CVVM", "NMS"}
+# Tentýž průzkum má na Wikipedii přesný termín sběru, u agentury často jen konec měsíce
+# (Kantar 23. 3. až 2. 4. je u nás kantar-2026-03-31). Konec sběru do 10 dnů = týž průzkum.
+STEJNY_DNI = 10
+
+
+def uz_mame(polls, rec):
+    if poll_exists(polls, rec) or find_duplicate(polls, rec):
+        return True
+    t = date.fromisoformat(rec["date_fieldwork_to"])
+    for p in polls:
+        if p["agency"] == rec["agency"] and p.get("date_fieldwork_to"):
+            if abs((date.fromisoformat(p["date_fieldwork_to"]) - t).days) <= STEJNY_DNI:
+                return True
+    return False
+
+
+def table_grid(table):
+    """
+    Rozvine tabulku do mřížky podle colspan a rowspan.
+    Buňka mřížky = (text, colspan, řádek_původu). Vrátí seznam řádků.
+    """
+    grid, carry = [], {}   # carry: sloupec → (buňka, kolik řádků ještě zabírá)
+    for r_i, tr in enumerate(table.find_all("tr")):
+        row, col = [], 0
+        cells = tr.find_all(["th", "td"])
+        ci = 0
+        while ci < len(cells) or col in carry:
+            if col in carry:
+                cell, left = carry[col]
+                row.append(cell)
+                if left > 1:
+                    carry[col] = (cell, left - 1)
+                else:
+                    del carry[col]
+                col += 1
+                continue
+            c = cells[ci]
+            ci += 1
+            for sup in c.find_all("sup"):
+                sup.decompose()          # odkazy na zdroje [2]
+            try:
+                cs = int(c.get("colspan") or 1)
+                rs = int(c.get("rowspan") or 1)
+            except ValueError:
+                cs, rs = 1, 1
+            cell = (c.get_text(" ", strip=True), cs, r_i, c.name)
+            for k in range(cs):
+                row.append(cell)
+                if rs > 1:
+                    carry[col + k] = (cell, rs - 1)
+            col += cs
+        grid.append(row)
+    return grid
+
+
 def parse_wiki_tables(soup, source_url):
     """
-    Parsuje všechny wikitable z Wiki stránky.
+    Parsuje wikitable s průzkumy. Hlavička může mít víc řádků (koalice nad stranami),
+    průzkum může zabírat dva řádky (Kantar: součet koalice a pod ním jednotlivé strany).
     Vrátí seznam poll recordů.
     """
     records = []
-    tables  = soup.find_all("table", class_=re.compile(r"wikitable"))
-
-    for table in tables:
-        rows = table.find_all("tr")
-        if len(rows) < 3:
+    for table in soup.find_all("table", class_=re.compile(r"wikitable")):
+        nadpis = table.find_previous(["h2", "h3"])
+        if nadpis and re.search(r"mandát", nadpis.get_text(" ", strip=True), re.I):
+            continue      # tabulka přepočtu na mandáty, ne procenta
+        grid = table_grid(table)
+        if len(grid) < 3:
             continue
 
-        # Extrahuj hlavičku
-        header_row = rows[0]
-        headers = [th.get_text(" ", strip=True).lower()
-                   for th in header_row.find_all(["th", "td"])]
+        # Řádky hlavičky = úvodní řádky jen z <th>
+        n_hdr = 0
+        for row in grid:
+            if row and all(c[3] == "th" for c in row):
+                n_hdr += 1
+            else:
+                break
+        if not n_hdr:
+            n_hdr = 1
+        width = max(len(r) for r in grid[:n_hdr])
+        # Název sloupce = nejnižší neprázdná buňka hlavičky (strana pod koalicí)
+        headers = []
+        for i in range(width):
+            name = ""
+            for row in grid[:n_hdr]:
+                if i < len(row) and row[i][0].strip():
+                    name = row[i][0]
+            headers.append(name.lower().strip().rstrip("*†‡").strip())
 
-        # Identifikuj sloupce
-        col_agency  = _find_col(headers, ["agentura", "instituce", "společnost"])
-        col_date    = _find_col(headers, ["datum", "sběr", "terén", "dotazování"])
-        col_pub     = _find_col(headers, ["zveřejn", "publikov", "vydán"])
+        col_agency = _find_col(headers, ["agentura", "instituce", "společnost"])
+        col_date   = _find_col(headers, ["datum", "data sb", "sběr", "sbír", "terén", "dotazování"])
+        col_pub    = _find_col(headers, ["zveřejn", "publikov", "vydán"])
+        if col_date is None or col_agency is None:
+            continue
 
-        if col_date is None:
-            continue  # Tabulka nemá sloupec s datem
-
-        # Identifikuj sloupce stran
         party_cols = {}
         for i, h in enumerate(headers):
-            if i in (col_agency, col_date, col_pub):
+            if i in (col_agency, col_date, col_pub) or not h:
                 continue
-            # Zkus přiřadit ke straně
-            h_clean = h.strip().rstrip("*†‡").strip()
-            # Přesná shoda
-            canon = WIKI_PARTY_MAP.get(h_clean)
+            canon = WIKI_PARTY_MAP.get(h) or normalize_party_name(h)
             if canon:
                 party_cols[i] = canon
-                continue
-            # Přes normalize_party_name z normalizeru
-            canon = normalize_party_name(h_clean)
-            if canon:
-                party_cols[i] = canon
-
         if not party_cols:
             continue
 
-        # Parsuj řádky s daty
-        for row in rows[1:]:
-            cells = row.find_all(["td", "th"])
-            if not cells:
+        # Průzkum = skupina řádků, které sdílí buňku agentury (rowspan)
+        groups = []
+        for r_i in range(n_hdr, len(grid)):
+            row = grid[r_i]
+            if col_agency >= len(row):
                 continue
+            if row[col_agency][2] == r_i or not groups:
+                groups.append([row])
+            else:
+                groups[-1].append(row)
 
-            # Některé Wiki tabulky mají rowspan — BeautifulSoup je neřeší nativně
-            # Pracujeme s tím co máme
+        for rows in groups:
+            first = rows[0]
+
             def cell(i):
-                if i is not None and i < len(cells):
-                    return cells[i].get_text(" ", strip=True)
-                return ""
+                return first[i][0] if i is not None and i < len(first) else ""
 
-            # Agentura
-            agency_raw = cell(col_agency) if col_agency is not None else ""
-            agency     = normalize_agency(agency_raw) if agency_raw else None
-
-            # Datum sběru
-            date_raw  = cell(col_date)
-            date_from, date_to = parse_date_cell(date_raw)
-            if not date_to:
+            agency_raw = cell(col_agency)
+            if not agency_raw or re.search(r"volby|výsled", agency_raw, re.I):
+                continue      # řádek s výsledkem voleb není průzkum
+            agency = normalize_agency(agency_raw)
+            if agency not in SLEDOVANE:
                 continue
 
-            # Jen data od 2022-01-01
-            if date_to < "2022-01-01":
+            date_from, date_to = parse_date_cell(cell(col_date))
+            if not date_to or date_to < "2022-01-01":
                 continue
-
-            # Datum publikace
-            pub_raw  = cell(col_pub) if col_pub is not None else ""
-            date_pub, _ = parse_date_cell(pub_raw)
+            date_pub, _ = parse_date_cell(cell(col_pub)) if col_pub is not None else (None, None)
             if not date_pub:
                 date_pub = date_to  # Fallback
 
-            # Strany
             parties = {}
             for col_i, party_id in party_cols.items():
-                val_text = cell(col_i).replace(",", ".").replace("%", "").strip()
-                # Odstraň poznámky (čísla v závorkách, hvězdičky)
-                val_text = re.sub(r"[\[\]†‡*].*", "", val_text).strip()
-                v = validate_percentage(val_text)
-                if v is not None and party_id not in parties:
-                    parties[party_id] = v
-
-            if not parties or len(parties) < 3:
-                continue
-
-            if not agency:
-                continue
-            # Řádky s výsledky voleb (Evropské volby 2024, sněmovní volby) nejsou průzkum
-            if re.search(r"volby|výsled", agency, re.I):
+                for row in rows:
+                    if col_i >= len(row):
+                        continue
+                    text, colspan = row[col_i][0], row[col_i][1]
+                    if colspan > 1:
+                        continue      # součet koalice přes víc stran nepatří žádné z nich
+                    val_text = text.replace(",", ".").replace("%", "").strip()
+                    val_text = re.sub(r"[\[\]†‡*].*", "", val_text).strip()
+                    v = validate_percentage(val_text)
+                    if v is not None and party_id not in parties:
+                        parties[party_id] = v
+            if len(parties) < 3:
                 continue
 
             rec = build_poll_record(
@@ -315,9 +387,14 @@ def run_scraper(historical=False):
     print(f"[Wiki] Nalezeno {len(records)} záznamů z tabulek")
 
     new = 0
+    polls = load_polls()
     for rec in records:
+        # Průzkum, který už máme od agentury (i s jinak zapsaným termínem), Wikipedie nepřepisuje
+        if uz_mame(polls, rec):
+            continue
         if save_poll(rec):
             new += 1
+            polls = load_polls()
 
     print(f"[Wiki] hotovo, přidáno {new}")
     return new

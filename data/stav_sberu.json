@@ -1,6 +1,11 @@
 {
   "okno_prumeru_dni": 60,
-  "zdroje_nedostupne": {},
+  "zdroje_nedostupne": {
+    "stem.cz": {
+      "duvod": "HTTP 202",
+      "od": "2026-12-09"
+    }
+  },
   "scrapery_s_chybou": {},
   "agentury": {
     "STEM": {

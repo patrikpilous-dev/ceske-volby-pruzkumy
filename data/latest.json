@@ -1,5 +1,31 @@
 [
   {
+    "id": "kantar-2026-12-04",
+    "agency": "Kantar",
+    "date_published": "2026-12-04",
+    "date_fieldwork_from": "2026-11-16",
+    "date_fieldwork_to": "2026-12-04",
+    "type": "model",
+    "view": "parties",
+    "sample_size": null,
+    "method": null,
+    "client": null,
+    "parties": {
+      "ANO": 29.0,
+      "ODS": 11.5,
+      "TOP09": 2.0,
+      "KDUČSL": 5.0,
+      "Piráti": 7.5,
+      "STAN": 24.5,
+      "SPD": 6.0,
+      "Motoristé": 4.0,
+      "NašeČesko": 2.5
+    },
+    "coalition_notes": {},
+    "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2029",
+    "scraped_at": "2026-12-13T23:17:13.055223Z"
+  },
+  {
     "id": "stem-2026-12-01",
     "agency": "STEM",
     "date_published": "2026-12-01",
@@ -1561,27 +1587,5 @@
     "coalition_notes": {},
     "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2025",
     "scraped_at": "2026-03-28T20:13:30.394542Z"
-  },
-  {
-    "id": "median-2025-02-28",
-    "agency": "Median",
-    "date_published": "2026-03-28",
-    "date_fieldwork_from": "2025-02-01",
-    "date_fieldwork_to": "2025-02-28",
-    "type": "model",
-    "view": "coalitions",
-    "sample_size": null,
-    "method": "CAPI",
-    "client": "Český rozhlas",
-    "parties": {
-      "ANO": 33.5,
-      "STAN": 10.0,
-      "Piráti": 6.0,
-      "Motoristé": 8.0,
-      "SPOLU": 18.5
-    },
-    "coalition_notes": {},
-    "source_url": "https://www.median.eu/cs/?p=3530",
-    "scraped_at": "2026-03-28T16:45:09.082344Z"
   }
 ]

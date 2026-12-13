@@ -1,11 +1,6 @@
 {
   "okno_prumeru_dni": 60,
-  "zdroje_nedostupne": {
-    "stem.cz": {
-      "duvod": "HTTP 202",
-      "od": "2026-12-13"
-    }
-  },
+  "zdroje_nedostupne": {},
   "scrapery_s_chybou": {},
   "agentury": {
     "STEM": {
@@ -17,8 +12,8 @@
       "id": "median-2026-10-31"
     },
     "Kantar": {
-      "posledni_sber": "2026-10-31",
-      "id": "kantar-2026-10-31"
+      "posledni_sber": "2026-12-04",
+      "id": "kantar-2026-12-04"
     },
     "Ipsos": {
       "posledni_sber": "2026-09-28",

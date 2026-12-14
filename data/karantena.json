@@ -1,6 +1,39 @@
 [
   {
     "zaznam": {
+      "id": "nms-2026-12-06",
+      "agency": "NMS",
+      "date_published": "2026-12-06",
+      "date_fieldwork_from": "2026-12-02",
+      "date_fieldwork_to": "2026-12-06",
+      "type": "model",
+      "view": "parties",
+      "sample_size": null,
+      "method": null,
+      "client": null,
+      "parties": {
+        "ANO": 31.7,
+        "ODS": 9.9,
+        "TOP09": 3.9,
+        "KDUČSL": 3.0,
+        "Piráti": 5.8,
+        "STAN": 20.9,
+        "SPD": 7.2,
+        "Motoristé": 4.7,
+        "KSČM": 2.0,
+        "NašeČesko": 2.2
+      },
+      "coalition_notes": {},
+      "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2029",
+      "scraped_at": "2026-12-08T21:37:03.484478Z"
+    },
+    "duvody": [
+      "skok STAN 17.8 → 20.9 % proti nms-2026-11-03 (nad 3 p. b., ruční kontrola)"
+    ],
+    "datum": "2026-12-08T21:37:03.487193Z"
+  },
+  {
+    "zaznam": {
       "id": "stem-2026-09-30",
       "agency": "STEM",
       "date_published": "2024-06-03",

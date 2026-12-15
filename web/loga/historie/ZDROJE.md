@@ -1,0 +1,27 @@
+# Historická loga stran, zdroje a licence (Wikimedia Commons)
+
+- ods-1991.png: ODS, platí 1991–1991, File:Logo of ODS 1991.png, CC BY-SA 4.0, autor: Martin Cvrgy, https://commons.wikimedia.org/wiki/File:Logo_of_ODS_1991.png
+- ods-1992.png: ODS, platí 1992–2015, File:ODS Teillogo.svg, Public domain, autor: Občanská demokratická strana (ODS), https://commons.wikimedia.org/wiki/File:ODS_Teillogo.svg
+- cssd-1992.png: ČSSD / SOCDEM, platí 1992–1998, File:Social Democratic Party symbol 1993.jpg, Public domain, autor: Klofáč, https://commons.wikimedia.org/wiki/File:Social_Democratic_Party_symbol_1993.jpg
+- kducsl-1992.png: KDU-ČSL, platí 1992–2012, File:KDU-ČSL Logo 1992.svg, Public domain, autor: Křesťanská a demokratická unie – Československá strana lidová (KDU-ČSL), https://commons.wikimedia.org/wiki/File:KDU-%C4%8CSL_Logo_1992.svg
+- kducsl-2012.png: KDU-ČSL, platí 2012–2026, File:KDU-CSL Logo 2012.svg, Public domain, autor: Křesťanská a demokratická unie – Československá strana lidová (KDU-ČSL), https://commons.wikimedia.org/wiki/File:KDU-CSL_Logo_2012.svg
+- kducsl-2026.png: KDU-ČSL, platí 2026–dosud, File:KDU-ČSL Logo.svg, Public domain, autor: KDU-ČSL, https://commons.wikimedia.org/wiki/File:KDU-%C4%8CSL_Logo.svg
+- kscm-1990.png: KSČM, platí 1990–dosud, File:KSČM logo.png, Public domain, autor: KSČM, https://commons.wikimedia.org/wiki/File:KS%C4%8CM_logo.png
+- ano-2012.png: ANO, platí 2012–2012, File:ANO old logo.png, Public domain, autor: ANO 2011, https://commons.wikimedia.org/wiki/File:ANO_old_logo.png
+- top09-2009.png: TOP 09, platí 2009–2009, File:TOP 09 old logo.png, Public domain, autor: TOP 09, https://commons.wikimedia.org/wiki/File:TOP_09_old_logo.png
+- top09-2010.png: TOP 09, platí 2010–2017, File:TOP 09 Teillogo.svg, Public domain, autor: TOP 09, https://commons.wikimedia.org/wiki/File:TOP_09_Teillogo.svg
+- top09-2017.png: TOP 09, platí 2017–2020, File:TOP 09 logo.svg, Public domain, autor: TOP 09, https://commons.wikimedia.org/wiki/File:TOP_09_logo.svg
+- stan-2009.png: STAN, platí 2009–2017, File:Starostové a nezávislí Logo.svg, Public domain, autor: Unknown authorUnknown author, https://commons.wikimedia.org/wiki/File:Starostov%C3%A9_a_nez%C3%A1visl%C3%AD_Logo.svg
+- stan-2017.png: STAN, platí 2017–2024, File:STANlogoNoveWiki.png, Public domain, autor: STAN, https://commons.wikimedia.org/wiki/File:STANlogoNoveWiki.png
+- pirati-2009.png: Piráti, platí 2009–2012, File:Cps logo-color on white.png, CC BY-SA 3.0 cz, autor: CyboPat, https://commons.wikimedia.org/wiki/File:Cps_logo-color_on_white.png
+- spd-2015.png: SPD, platí 2015–2026, File:Svoboda a přímá demokracie - simple (Czech, 2015).svg, Public domain, autor: Tomio Okamura, https://commons.wikimedia.org/wiki/File:Svoboda_a_p%C5%99%C3%ADm%C3%A1_demokracie_-_simple_(Czech,_2015).svg
+- sz-1990.png: SZ, platí 1990–2005, File:SZ-logo1-200x200.jpg, CC BY-SA 4.0, autor: Strana zelených, https://commons.wikimedia.org/wiki/File:SZ-logo1-200x200.jpg
+- sz-2006.png: SZ, platí 2006–2016, File:SZ 362.svg, CC BY 3.0 cz, autor: www.zeleni.cz, https://commons.wikimedia.org/wiki/File:SZ_362.svg
+- sz-2022.png: SZ, platí 2022–2023, File:LogoStranyZelenych05 22.svg, CC BY-SA 4.0, autor: Martin Lekeš, https://commons.wikimedia.org/wiki/File:LogoStranyZelenych05_22.svg
+- sz-2024.png: SZ, platí 2024–dosud, File:StranaZelenychLogo.png, Public domain, autor: Martin Lekeš, https://commons.wikimedia.org/wiki/File:StranaZelenychLogo.png
+- deu-1994.png: DEU, platí 1994–2001, File:Democratic Union logo.jpg, Public domain, autor: Democratic Union, https://commons.wikimedia.org/wiki/File:Democratic_Union_logo.jpg
+- sprrsc-1990.png: SPR-RSČ, platí 1990–2015, File:Logo Sdružení pro republiku - Republikánská strana Československa.jpg, CC BY-SA 3.0, autor: Jiri.kozmer, https://commons.wikimedia.org/wiki/File:Logo_Sdru%C5%BEen%C3%AD_pro_republiku_-_Republik%C3%A1nsk%C3%A1_strana_%C4%8Ceskoslovenska.jpg
+- sprrsc-2016.png: SPR-RSČ, platí 2016–dosud, File:Logosprrsc.png, Public domain, autor: Miroslav Sládek, tým designérů Republikánské Strany, https://commons.wikimedia.org/wiki/File:Logosprrsc.png
+- usvit-2013.png: Úsvit, platí 2013–2015, File:Úsvit Logo 2013.svg, Public domain, autor: Úsvit přímé demokracie, https://commons.wikimedia.org/wiki/File:%C3%9Asvit_Logo_2013.svg
+- usvit-2015.png: Úsvit, platí 2015–dosud, File:Úsvit-NK text logo.svg, Public domain, autor: Dawn – National Coalition, https://commons.wikimedia.org/wiki/File:%C3%9Asvit-NK_text_logo.svg
+- cmus-1994.png: ČMUS, platí 1994–1996, File:Českomoravská unie středu.gif, Public domain, autor: Klofáč, https://commons.wikimedia.org/wiki/File:%C4%8Ceskomoravsk%C3%A1_unie_st%C5%99edu.gif

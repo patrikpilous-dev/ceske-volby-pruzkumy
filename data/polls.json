@@ -57,6 +57,33 @@
     "scraped_at": "2026-12-06T16:40:11.564282Z"
   },
   {
+    "id": "kantar-2026-11-30",
+    "agency": "Kantar",
+    "date_published": null,
+    "date_fieldwork_from": "2026-11-01",
+    "date_fieldwork_to": "2026-11-30",
+    "type": "model",
+    "view": "parties",
+    "sample_size": 1200,
+    "method": "mixed",
+    "client": "Česká televize",
+    "parties": {
+      "ANO": 29.0,
+      "TOP09": 2.0,
+      "ODS": 11.5,
+      "KDUČSL": 5.0,
+      "Piráti": 7.5,
+      "SPD": 6.0,
+      "STAN": 24.5,
+      "Motoristé": 4.0,
+      "NašeČesko": 2.5
+    },
+    "coalition_notes": {},
+    "source_url": "https://e.infogram.com/81040855-01fa-4085-9f57-b024ff49e9d3",
+    "scraped_at": "2026-12-15T04:09:35.792768Z",
+    "poznamka": "Vzorek 1 200 respondentů, do volebního modelu vstupuje 885."
+  },
+  {
     "id": "nms-2026-11-03",
     "agency": "NMS",
     "date_published": "2026-11-06",

@@ -57,6 +57,30 @@
     "scraped_at": "2026-12-06T16:40:11.564282Z"
   },
   {
+    "id": "median-2026-11-30",
+    "agency": "Median",
+    "date_published": "2026-12-17",
+    "date_fieldwork_from": "2026-11-01",
+    "date_fieldwork_to": "2026-11-30",
+    "type": "model",
+    "view": "parties",
+    "sample_size": 1019,
+    "method": "CAPI+CATI+CAWI",
+    "client": null,
+    "parties": {
+      "ANO": 30.0,
+      "STAN": 18.5,
+      "ODS": 10.0,
+      "SPD": 9.0,
+      "Piráti": 7.5,
+      "Motoristé": 4.5,
+      "KDUČSL": 4.0
+    },
+    "coalition_notes": {},
+    "source_url": "https://www.median.eu/cs/?p=3860",
+    "scraped_at": "2026-12-17T14:42:28.576618Z"
+  },
+  {
     "id": "kantar-2026-11-30",
     "agency": "Kantar",
     "date_published": null,

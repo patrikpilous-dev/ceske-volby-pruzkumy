@@ -57,6 +57,30 @@
     "scraped_at": "2026-12-06T16:40:11.564282Z"
   },
   {
+    "id": "median-2026-11-30",
+    "agency": "Median",
+    "date_published": "2026-12-17",
+    "date_fieldwork_from": "2026-11-01",
+    "date_fieldwork_to": "2026-11-30",
+    "type": "model",
+    "view": "parties",
+    "sample_size": 1019,
+    "method": "CAPI+CATI+CAWI",
+    "client": null,
+    "parties": {
+      "ANO": 30.0,
+      "STAN": 18.5,
+      "ODS": 10.0,
+      "SPD": 9.0,
+      "Piráti": 7.5,
+      "Motoristé": 4.5,
+      "KDUČSL": 4.0
+    },
+    "coalition_notes": {},
+    "source_url": "https://www.median.eu/cs/?p=3860",
+    "scraped_at": "2026-12-17T14:42:28.576618Z"
+  },
+  {
     "id": "kantar-2026-11-30",
     "agency": "Kantar",
     "date_published": null,
@@ -1565,30 +1589,5 @@
     "coalition_notes": {},
     "source_url": "https://www.median.eu/cs/?p=3541",
     "scraped_at": "2026-03-28T16:45:05.977775Z"
-  },
-  {
-    "id": "ipsos-2025-03-28",
-    "agency": "Ipsos",
-    "date_published": "2025-03-28",
-    "date_fieldwork_from": "2025-03-24",
-    "date_fieldwork_to": "2025-03-28",
-    "type": "model",
-    "view": "coalitions",
-    "sample_size": null,
-    "method": null,
-    "client": null,
-    "parties": {
-      "ANO": 35.8,
-      "SPOLU": 20.9,
-      "STAN": 10.3,
-      "Piráti": 5.8,
-      "SPD": 1.0,
-      "Motoristé": 9.8,
-      "Stačilo": 5.0,
-      "Přísaha": 5.1
-    },
-    "coalition_notes": {},
-    "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2025",
-    "scraped_at": "2026-03-28T20:13:30.394481Z"
   }
 ]

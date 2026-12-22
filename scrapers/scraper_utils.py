@@ -257,6 +257,17 @@ def extract_fieldwork_dates(text):
         if mon1 and mon2:
             return f"{y}-{mon1}-{int(m.group(1)):02d}", f"{y}-{mon2}-{int(m.group(3)):02d}"
 
+    # Přechod přes měsíce: "od 23. listopadu do 1. prosince 2026" (STEM)
+    m = re.search(
+        r"od\s+(\d{1,2})\.\s+([^\W\d_]+)(?:\s+(\d{4}))?\s+do\s+(\d{1,2})\.\s+([^\W\d_]+)\s+(\d{4})",
+        text, re.I
+    )
+    if m and MONTHS_CS.get(m.group(2).lower()) and MONTHS_CS.get(m.group(5).lower()):
+        mon1, mon2 = MONTHS_CS[m.group(2).lower()], MONTHS_CS[m.group(5).lower()]
+        y2 = int(m.group(6))
+        y1 = int(m.group(3)) if m.group(3) else (y2 - 1 if int(mon1) > int(mon2) else y2)
+        return f"{y1}-{mon1}-{int(m.group(1)):02d}", f"{y2}-{mon2}-{int(m.group(4)):02d}"
+
     # Přechod přes měsíce: "mezi X. měsíce1 a Y. měsíce2 RRRR"
     m = re.search(
         r"mezi\s+(\d+)\.\s+(\w+)\s+a\s+(\d+)\.\s+(\w+)(?:\s+(\d{4}))?",
@@ -471,6 +482,10 @@ def _blank(text, pattern):
     return re.sub(pattern, lambda m: " " * len(m.group(0)), text)
 
 
+# „Přísaha s 1,6 % a PRO s 1,5 %“: strana po spojce už má vlastní číslo za sebou
+_FWD_DALSI = re.compile(r"\s*(?:hlasů\s+)?(?:a|i)\s", re.I)
+
+
 def extract_parties_nearest(text, max_back=80, max_fwd=35):
     """
     Přiřadí každému procentu nejbližší zmínku strany ve stejné větě.
@@ -515,6 +530,7 @@ def extract_parties_nearest(text, max_back=80, max_fwd=35):
                     pairs.append((ps - me, ps, pid, val))
                 elif (ms >= pe and ms - pe <= max_fwd
                       and not re.search(r"[,;:(]", sent[pe:ms])
+                      and not _FWD_DALSI.match(sent[pe:ms])
                       and not _FWD_BLOCK.search(sent[pe:ms])):
                     pairs.append((ms - pe, ps, pid, val))
         pairs.sort()

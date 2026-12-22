@@ -1,5 +1,35 @@
 [
   {
+    "id": "nms-2026-12-06",
+    "agency": "NMS",
+    "date_published": "2026-12-11",
+    "date_fieldwork_from": "2026-12-02",
+    "date_fieldwork_to": "2026-12-06",
+    "type": "model",
+    "view": "parties",
+    "sample_size": 1068,
+    "method": "CAWI",
+    "client": "Novinky.cz",
+    "parties": {
+      "ANO": 31.7,
+      "STAN": 20.9,
+      "Motoristé": 4.7,
+      "ODS": 9.9,
+      "SPD": 7.2,
+      "Piráti": 5.8,
+      "TOP09": 3.9,
+      "KDUČSL": 3.0,
+      "NašeČesko": 2.2,
+      "KSČM": 2.0,
+      "Svobodní": 1.7,
+      "Přísaha": 1.6,
+      "PRO": 1.5
+    },
+    "coalition_notes": {},
+    "source_url": "https://nms.global/cz/volebni-model-prosinec-2026-hnuti-stan-dale-roste-ano-opet-upevnuje-pozici-na-cele/",
+    "scraped_at": "2026-12-22T11:43:23.767539Z"
+  },
+  {
     "id": "kantar-2026-12-04",
     "agency": "Kantar",
     "date_published": "2026-12-04",
@@ -7,9 +37,9 @@
     "date_fieldwork_to": "2026-12-04",
     "type": "model",
     "view": "parties",
-    "sample_size": null,
-    "method": null,
-    "client": null,
+    "sample_size": 1200,
+    "method": "mixed",
+    "client": "Česká televize",
     "parties": {
       "ANO": 29.0,
       "ODS": 11.5,
@@ -22,20 +52,20 @@
       "NašeČesko": 2.5
     },
     "coalition_notes": {},
-    "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2029",
+    "source_url": "https://e.infogram.com/81040855-01fa-4085-9f57-b024ff49e9d3",
     "scraped_at": "2026-12-13T23:17:13.055223Z"
   },
   {
     "id": "stem-2026-12-01",
     "agency": "STEM",
-    "date_published": "2026-12-01",
+    "date_published": "2026-12-07",
     "date_fieldwork_from": "2026-11-23",
     "date_fieldwork_to": "2026-12-01",
     "type": "model",
     "view": "parties",
-    "sample_size": null,
-    "method": null,
-    "client": null,
+    "sample_size": 1354,
+    "method": "CAWI",
+    "client": "CNN Prima News",
     "parties": {
       "ANO": 31.6,
       "ODS": 10.7,
@@ -53,7 +83,7 @@
       "NašeČesko": 1.8
     },
     "coalition_notes": {},
-    "source_url": "https://cs.wikipedia.org/wiki/P%C5%99edvolebn%C3%AD_pr%C5%AFzkumy_k_volb%C3%A1m_do_Poslaneck%C3%A9_sn%C4%9Bmovny_Parlamentu_%C4%8Cesk%C3%A9_republiky_2029",
+    "source_url": "https://www.stem.cz/volebni-tendence-ceske-verejnosti-konec-listopadu-2026/",
     "scraped_at": "2026-12-06T16:40:11.564282Z"
   },
   {
@@ -74,38 +104,14 @@
       "SPD": 9.0,
       "Piráti": 7.5,
       "Motoristé": 4.5,
-      "KDUČSL": 4.0
+      "KDUČSL": 4.0,
+      "KSČM": 3.5,
+      "TOP09": 3.0,
+      "SOCDEM": 2.0
     },
     "coalition_notes": {},
     "source_url": "https://www.median.eu/cs/?p=3860",
     "scraped_at": "2026-12-17T14:42:28.576618Z"
-  },
-  {
-    "id": "kantar-2026-11-30",
-    "agency": "Kantar",
-    "date_published": null,
-    "date_fieldwork_from": "2026-11-01",
-    "date_fieldwork_to": "2026-11-30",
-    "type": "model",
-    "view": "parties",
-    "sample_size": 1200,
-    "method": "mixed",
-    "client": "Česká televize",
-    "parties": {
-      "ANO": 29.0,
-      "TOP09": 2.0,
-      "ODS": 11.5,
-      "KDUČSL": 5.0,
-      "Piráti": 7.5,
-      "SPD": 6.0,
-      "STAN": 24.5,
-      "Motoristé": 4.0,
-      "NašeČesko": 2.5
-    },
-    "coalition_notes": {},
-    "source_url": "https://e.infogram.com/81040855-01fa-4085-9f57-b024ff49e9d3",
-    "scraped_at": "2026-12-15T04:09:35.792768Z",
-    "poznamka": "Vzorek 1 200 respondentů, do volebního modelu vstupuje 885."
   },
   {
     "id": "nms-2026-11-03",

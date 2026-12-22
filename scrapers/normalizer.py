@@ -116,10 +116,17 @@ def _d(iso):
     return datetime.strptime(iso, "%Y-%m-%d")
 
 
+def stejna_cisla(a: dict, b: dict) -> bool:
+    """Aspoň 5 společných stran a všechny společné mají stejnou hodnotu."""
+    spolecne = set(a["parties"]) & set(b["parties"])
+    return len(spolecne) >= 5 and all(abs(a["parties"][s] - b["parties"][s]) < 0.05 for s in spolecne)
+
+
 def find_duplicate(polls: list, rec: dict) -> dict | None:
     """
     Jiný záznam téže agentury se stejným termínem sběru (stejný konec,
-    nebo překryv aspoň 60 % delšího z obou termínů).
+    překryv aspoň 60 % delšího z obou termínů, nebo jakýkoli překryv a stejná čísla:
+    Kantar z Wikipedie 16. 11. až 4. 12. a z grafu celý listopad).
     """
     a_from, a_to = _d(rec["date_fieldwork_from"]), _d(rec["date_fieldwork_to"])
     for p in polls:
@@ -130,7 +137,7 @@ def find_duplicate(polls: list, rec: dict) -> dict | None:
         b_from, b_to = _d(p["date_fieldwork_from"]), _d(p["date_fieldwork_to"])
         overlap = (min(a_to, b_to) - max(a_from, b_from)).days + 1
         longer = max((a_to - a_from).days, (b_to - b_from).days) + 1
-        if overlap > 0 and overlap / longer >= DUP_OVERLAP:
+        if overlap > 0 and (overlap / longer >= DUP_OVERLAP or stejna_cisla(p, rec)):
             return p
     return None
 
@@ -256,6 +263,16 @@ def quarantine(rec: dict, reasons: list) -> bool:
     print(f"::warning::Karanténa {rec['id']}: {'; '.join(reasons)}")
     return True
 
+
+def z_karanteny(poll_id: str) -> None:
+    """Průzkum, který prošel do polls.json, z karantény vyřadí (jinak ho rutina článků dál drží)."""
+    items = load_karantena()
+    zbytek = [i for i in items if i["zaznam"]["id"] != poll_id]
+    if len(zbytek) != len(items):
+        with open(KARANTENA_FILE, "w", encoding="utf-8") as f:
+            json.dump(zbytek, f, ensure_ascii=False, indent=2)
+        print(f"[KARANTÉNA] {poll_id} uvolněn")
+
 # ---------- Sestavení záznamu ----------
 
 def build_poll_record(
@@ -326,6 +343,46 @@ def build_poll_record(
         rec["nezname_strany"] = unknown
     return rec
 
+# ---------- Doplnění už uloženého záznamu ----------
+
+def _z_wikipedie(rec: dict) -> bool:
+    return "wikipedia.org" in (rec.get("source_url") or "")
+
+
+def dopln_zaznam(polls: list, old: dict, new: dict) -> bool:
+    """
+    Doplní uložený průzkum z pozdějšího stažení téhož průzkumu u agentury: chybějící
+    strany, vzorek, metodu a zadavatele. Záznam z Wikipedie dostane i odkaz a datum
+    vydání od agentury. Hodnoty stran, id a termín sběru se nikdy nemění.
+    Vrací True, když se něco doplnilo.
+    """
+    if _z_wikipedie(new) or new.get("nezname_strany") or new.get("neovereno"):
+        return False
+    if not stejna_cisla(old, new):
+        if set(old["parties"]) & set(new["parties"]):
+            print(f"[WARN] {old['id']}: nové stažení má jiná čísla, záznam se nedoplňuje")
+        return False
+    upraveny = dict(old, parties=dict(old["parties"]))
+    for strana, v in new["parties"].items():
+        upraveny["parties"].setdefault(strana, v)
+    for pole in ("sample_size", "method", "client"):
+        if upraveny.get(pole) is None and new.get(pole) is not None:
+            upraveny[pole] = new[pole]
+    if _z_wikipedie(old) and new.get("source_url"):
+        upraveny["source_url"] = new["source_url"]
+        if new.get("date_published"):
+            upraveny["date_published"] = new["date_published"]
+    if upraveny == old:
+        return False
+    reasons = validate_poll(upraveny, [p for p in polls if p["id"] not in (old["id"], new["id"])])
+    if reasons:
+        print(f"::warning::{old['id']}: doplnění neprošlo kontrolou: {'; '.join(reasons)}")
+        return False
+    old.clear()
+    old.update(upraveny)
+    return True
+
+
 # ---------- Uložení ----------
 
 def write_polls(polls: list, record: dict = None, new_count: int = 1):
@@ -359,8 +416,13 @@ def save_poll(record: dict) -> bool:
     Záznam, který neprojde validací, jde do data/karantena.json, ne do grafu.
     """
     polls = load_polls()
-    if poll_exists(polls, record):
-        print(f"[SKIP] {record['id']} již existuje.")
+    stary = next((p for p in polls if poll_exists([p], record)), None) or find_duplicate(polls, record)
+    if stary:
+        if dopln_zaznam(polls, stary, record):
+            write_polls(polls, stary, new_count=0)
+            print(f"[DOPLNĚNO] {stary['id']} ze zdroje {record.get('source_url')}")
+        else:
+            print(f"[SKIP] {record['id']} už je uložený jako {stary['id']}.")
         return False
 
     reasons = validate_poll(record, polls)
@@ -373,5 +435,6 @@ def save_poll(record: dict) -> bool:
 
     polls.append(record)
     write_polls(polls, record)
+    z_karanteny(record["id"])
     print(f"[OK] Uložen {record['id']}")
     return True

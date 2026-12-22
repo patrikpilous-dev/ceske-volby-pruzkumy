@@ -81,7 +81,7 @@ def _party_names_line(line):
         hit = None
         for n in (3, 2, 1):
             chunk = " ".join(tokens[i:i + n])
-            if chunk in ("Jiné", "Ostatní", "Jiná"):
+            if chunk in ("Jiné", "Ostatní", "Jiná", "Jiná strana", "Jiné strany", "Ostatní strany"):
                 hit = ("_jine", n)
                 break
             for rx, pid in _NAME_RES:

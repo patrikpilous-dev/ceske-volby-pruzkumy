@@ -21,13 +21,14 @@ from normalizer import build_poll_record, save_poll
 BASE = "https://www.stem.cz"
 CATEGORY = f"{BASE}/category/stranicke-preference/"
 ARTICLE_RE = re.compile(r"^https://www\.stem\.cz/volebni-tendence-ceske-verejnosti[a-z0-9\-]*/$")
-# Záložní cesty k seznamu článků, když výpis kategorie vrátí ochranu proti botům (HTTP 202)
+# Další cesty k seznamu článků. Výpis kategorie sám nestačí: vrací ochranu proti botům (HTTP 202)
+# a STEM občas model do kategorie nezařadí (konec listopadu 2026 měl jen kategorii 1)
 REST = f"{BASE}/wp-json/wp/v2/posts?search=volebn%C3%AD+tendence&per_page=10&_fields=link"
 FEED = f"{CATEGORY}feed/"
 
 
 def get_article_urls(max_pages=1):
-    """Odkazy na články volebního modelu, nejnovější první. Výpis kategorie, pak REST API, pak RSS."""
+    """Odkazy na články volebního modelu sloučené z REST API, výpisu kategorie a RSS."""
     urls = []
     for page in range(1, max_pages + 1):
         url = CATEGORY if page == 1 else f"{CATEGORY}page/{page}/"
@@ -39,23 +40,22 @@ def get_article_urls(max_pages=1):
             if ARTICLE_RE.match(href) and href not in urls:
                 urls.append(href)
         time.sleep(1.0)
-    if urls:
-        return urls
+    print(f"[STEM] výpis kategorie: {len(urls)} článků")
 
-    print("[STEM] výpis kategorie bez článků, zkouším REST API")
+    pred = len(urls)
     for post in fetch_json(REST) or []:
         href = (post.get("link") or "").split("#")[0]
         if ARTICLE_RE.match(href) and href not in urls:
             urls.append(href)
-    if urls:
-        return urls
+    print(f"[STEM] REST API: navíc {len(urls) - pred}")
 
-    print("[STEM] REST API bez článků, zkouším RSS")
+    pred = len(urls)
     soup = fetch_with_retry(FEED)
     if soup:
         for href in re.findall(r"https://www\.stem\.cz/volebni-tendence-ceske-verejnosti[a-z0-9\-]*/", str(soup)):
             if href not in urls:
                 urls.append(href)
+    print(f"[STEM] RSS: navíc {len(urls) - pred}")
     if not urls:
         print("::warning::STEM: seznam článků se nepodařilo získat žádnou cestou (ochrana proti botům?)")
     return urls
